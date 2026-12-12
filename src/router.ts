@@ -35,6 +35,18 @@ export const router = createRouter({
       name: 'payment-methods',
       component: () => import('./views/PaymentMethodsView.vue'),
     },
+    {
+      path: '/settings/recurring',
+      name: 'recurring',
+      component: () => import('./views/RecurringListView.vue'),
+    },
+    { path: '/recurring/new', name: 'recurring-new', component: () => import('./views/RecurringEditorView.vue') },
+    {
+      path: '/recurring/:id',
+      name: 'recurring-edit',
+      component: () => import('./views/RecurringEditorView.vue'),
+      props: true,
+    },
     { path: '/meal/new', name: 'meal-new', component: () => import('./views/MealEditorView.vue') },
     { path: '/meal/:id', name: 'meal-edit', component: () => import('./views/MealEditorView.vue'), props: true },
     { path: '/tx/new', name: 'tx-new', component: () => import('./views/TxEditorView.vue') },

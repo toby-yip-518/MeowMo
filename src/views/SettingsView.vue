@@ -28,13 +28,13 @@ const version = __APP_VERSION__
           </RouterLink>
         </li>
         <li>
-          <div class="list-row disabled">
+          <RouterLink to="/settings/recurring" class="list-row">
             <span class="list-main">
               <span class="list-title">定期項目</span>
               <span class="list-sub">月費、薪水自動入數</span>
             </span>
-            <span class="tag">M3</span>
-          </div>
+            <span class="px-12 muted" aria-hidden="true">›</span>
+          </RouterLink>
         </li>
       </ul>
     </section>
@@ -70,7 +70,7 @@ const version = __APP_VERSION__
           </div>
         </li>
       </ul>
-      <p class="small muted">標住 M3 至 M7 嘅功能會喺之後嘅階段加入。</p>
+      <p class="small muted">標住 M5 至 M7 嘅功能會喺之後嘅階段加入。</p>
     </section>
 
     <section class="section" aria-labelledby="h-about">

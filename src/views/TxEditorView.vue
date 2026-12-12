@@ -11,7 +11,7 @@ import { deleteTransaction, saveTransaction } from '@/db/transactions'
 import { isISODate, todayISO } from '@/domain/dates'
 import { mealTitle, mealTypeLabel } from '@/domain/meal'
 import { centsToInput, parseAmount } from '@/domain/money'
-import type { Meal, TxType } from '@/domain/types'
+import type { Meal, RecurringRule, TxType } from '@/domain/types'
 import { useCatalog } from '@/stores/catalog'
 
 const props = defineProps<{ id?: string }>()
@@ -36,6 +36,14 @@ const loaded = ref(!props.id)
 const saving = ref(false)
 const error = ref('')
 const amountInput = ref<HTMLInputElement>()
+
+// 由定期項目自動加入嘅記錄：顯示嚟源
+const recurringRuleId = ref<string>()
+const recurringRule = useLiveQuery(
+  () => (recurringRuleId.value ? db.recurringRules.get(recurringRuleId.value) : undefined),
+  undefined as RecurringRule | undefined,
+  recurringRuleId,
+)
 
 const title = computed(() => {
   if (isEdit.value) return '改記錄'
@@ -62,6 +70,7 @@ onMounted(async () => {
     note: tx.note ?? '',
     linkedMealId: tx.linkedMealId,
   })
+  recurringRuleId.value = tx.recurringRuleId
   loaded.value = true
 })
 
@@ -171,6 +180,17 @@ async function remove() {
     <form v-if="loaded" class="page page-editor" novalidate @submit.prevent="save">
       <p v-if="error" class="error" role="alert">{{ error }}</p>
 
+      <p v-if="recurringRuleId" class="card card-pad small muted recurring-note">
+        呢筆係由定期項目自動加入，改呢筆只會影響呢一期。
+        <RouterLink
+          v-if="recurringRule && recurringRule.deletedAt === undefined"
+          :to="`/recurring/${recurringRuleId}`"
+          class="px-12 link"
+        >
+          睇「{{ recurringRule.name }}」›
+        </RouterLink>
+      </p>
+
       <div class="segmented" role="radiogroup" aria-label="類型">
         <button type="button" role="radio" :aria-checked="form.type === 'expense'" @click="form.type = 'expense'">
           支出
@@ -259,5 +279,11 @@ async function remove() {
 .hint {
   display: inline-block;
   margin-top: 10px;
+}
+
+.recurring-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 </style>

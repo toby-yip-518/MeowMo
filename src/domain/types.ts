@@ -82,18 +82,23 @@ export interface PaymentMethod extends Syncable {
 
 export type Frequency = 'weekly' | 'monthly' | 'yearly'
 
-/** 定期項目（M3 先用） */
+/** 定期項目（月費、薪水等） */
 export interface RecurringRule extends Syncable {
   type: TxType
+  /** 名稱，例如「手機月費」；自動加入嘅收支用佢做備註 */
+  name: string
+  /** 港幣（分）；外幣喺 M6 先做 */
   amount: number
   currency: string
   categoryId: string
   paymentMethodId?: string
-  note?: string
   frequency: Frequency
+  /** 第一期；決定每週星期幾、每月幾號、每年幾月幾號 */
   startDate: string
   endDate?: string
   paused: boolean
+  /** 由呢日開始先自動入數（恢復、改咗時間表、或者揀咗唔補舊數） */
+  activeFrom?: string
 }
 
 /** 只存本機、唔同步嘅設定 */

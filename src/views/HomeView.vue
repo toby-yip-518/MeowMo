@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AutoAddedNotice from '@/components/AutoAddedNotice.vue'
 import MealRow from '@/components/MealRow.vue'
 import PixelSprite from '@/components/PixelSprite.vue'
 import TxRow from '@/components/TxRow.vue'
@@ -100,6 +101,8 @@ const fmt = (n: number) => n.toLocaleString('en-US')
         <p class="px-12 muted">{{ meals.length ? `已記 ${meals.length} 餐` : '今日未記餐' }}</p>
       </div>
     </section>
+
+    <AutoAddedNotice />
 
     <section class="section" aria-labelledby="h-meals">
       <div class="section-head">

@@ -12,6 +12,7 @@ const name = computed(() => catalog.categoryName(props.tx.categoryId))
 const sub = computed(() =>
   [
     props.tx.paymentMethodId ? catalog.paymentMethodById.get(props.tx.paymentMethodId)?.name : undefined,
+    props.tx.recurringRuleId ? '定期' : undefined,
     props.tx.linkedMealId ? '連住一餐' : undefined,
     props.tx.note,
   ]

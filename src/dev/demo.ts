@@ -1,5 +1,7 @@
 import { db } from '@/db/db'
 import { saveMeal } from '@/db/meals'
+import { saveRule } from '@/db/recurring'
+import { shiftMonth } from '@/domain/calendar'
 import { saveTransaction } from '@/db/transactions'
 import { monthRange, todayISO, weekDates } from '@/domain/dates'
 
@@ -41,4 +43,11 @@ export async function loadDemoData(): Promise<void> {
 
   await saveTransaction({ type: 'expense', date: today, amount: 1680, categoryId: 'cat-exp-transport', paymentMethodId: 'pm-octopus', note: '巴士' })
   await saveTransaction({ type: 'income', date: monthRange(today).start, amount: 2800000, categoryId: 'cat-inc-salary', paymentMethodId: 'pm-bank-transfer' })
+
+  // 定期項目：兩個月前開始嘅手機月費（每月 5 號），補返之前嘅數
+  const start = shiftMonth(today, -2).slice(0, 8) + '05'
+  await saveRule(
+    { type: 'expense', name: '手機月費', amount: 16800, categoryId: 'cat-exp-phone', paymentMethodId: 'pm-credit-card', frequency: 'monthly', startDate: start },
+    { today, backfill: true },
+  )
 }
