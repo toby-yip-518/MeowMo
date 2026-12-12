@@ -1,0 +1,21 @@
+# 依賴同建置輸出
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+
+# 本機設定
+*.local
+.env
+.env.*
+.vscode/*
+!.vscode/extensions.json
+
+# 其他 App 嘅截圖，只供參考，唔放上公開 repo
+REFERENCE/
+
+# 系統檔
+.DS_Store
+Thumbs.db
+desktop.ini
