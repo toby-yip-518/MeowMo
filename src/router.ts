@@ -16,12 +16,7 @@ export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', name: 'home', component: HomeView, meta: { tab: 'home' } },
-    {
-      path: '/history',
-      name: 'history',
-      component: () => import('./views/PlaceholderView.vue'),
-      meta: { tab: 'history', title: '記錄', milestone: 'M2', description: '月曆、清單同搜尋' },
-    },
+    { path: '/history', name: 'history', component: () => import('./views/HistoryView.vue'), meta: { tab: 'history' } },
     {
       path: '/stats',
       name: 'stats',
@@ -46,5 +41,11 @@ export const router = createRouter({
     { path: '/tx/:id', name: 'tx-edit', component: () => import('./views/TxEditorView.vue'), props: true },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior(to, from, savedPosition) {
+    // 由編輯頁返嚟：等內容讀好先返去原本位置
+    if (savedPosition) return new Promise((resolve) => setTimeout(() => resolve(savedPosition), 150))
+    // 同一頁只係改 query（例如揀日子、打搜尋字）：唔好跳
+    if (to.path === from.path) return false
+    return { top: 0 }
+  },
 })

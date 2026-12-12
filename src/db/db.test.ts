@@ -12,7 +12,7 @@ import {
 } from './catalog'
 import { db } from './db'
 import { deleteMeal, saveMeal, type MealInput } from './meals'
-import { foodSuggestions, mealsOn } from './queries'
+import { dayFlagsBetween, foodSuggestions, mealsOn, recordsBetween } from './queries'
 import { ensureSeed } from './seed'
 import { deleteTransaction, saveTransaction } from './transactions'
 
@@ -145,6 +145,38 @@ describe('catalog', () => {
     expect((await db.paymentMethods.get(id))?.name).toBe('支付寶')
     await deletePaymentMethod(id)
     expect((await db.paymentMethods.get(id))?.deletedAt).toBeTypeOf('number')
+  })
+})
+
+describe('history queries', () => {
+  it('reads records in a date range, without deleted ones', async () => {
+    const a = await saveMeal(lunch, { amount: 5200, categoryId: DEFAULT_FOOD_CATEGORY_ID })
+    await saveMeal({ ...lunch, date: '2026-12-01' }, null)
+    const gone = await saveMeal({ ...lunch, date: '2026-12-11' }, null)
+    await deleteMeal(gone, true)
+    await saveTransaction({ type: 'income', date: '2026-11-30', amount: 100, categoryId: 'cat-inc-other' })
+
+    const dec = await recordsBetween('2026-12-01', '2026-12-31')
+    expect(dec.meals.map((m) => m.date).sort()).toEqual(['2026-12-01', '2026-12-12'])
+    expect(dec.meals.find((m) => m.id === a)?.expenseHKD).toBe(5200)
+    expect(dec.txs).toHaveLength(1)
+
+    const everything = await recordsBetween()
+    expect(everything.meals).toHaveLength(2)
+    expect(everything.txs).toHaveLength(2)
+
+    // 範圍調轉咗都得
+    expect((await recordsBetween('2026-12-31', '2026-12-01')).meals).toHaveLength(2)
+  })
+
+  it('marks which days have meals or transactions', async () => {
+    await saveMeal(lunch, null)
+    await saveTransaction({ type: 'expense', date: '2026-12-10', amount: 800, categoryId: 'cat-exp-snack' })
+    await saveMeal({ ...lunch, date: '2026-12-10' }, null)
+    const flags = await dayFlagsBetween('2026-12-01', '2026-12-31')
+    expect(flags['2026-12-12']).toEqual({ meal: true, tx: false })
+    expect(flags['2026-12-10']).toEqual({ meal: true, tx: true })
+    expect(flags['2026-12-11']).toBeUndefined()
   })
 })
 

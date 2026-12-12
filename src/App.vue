@@ -19,7 +19,8 @@ watch(
 
 <template>
   <div class="app-shell">
-    <RouterView :key="route.fullPath" />
+    <!-- 用 path 做 key：只改 query 時唔會重新載入頁面 -->
+    <RouterView :key="route.path" />
     <TabBar v-if="route.meta.tab" :active="route.meta.tab" @add="addOpen = true" />
     <AddSheet v-if="addOpen" @close="addOpen = false" />
     <ConfirmHost />
