@@ -17,12 +17,7 @@ export const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: HomeView, meta: { tab: 'home' } },
     { path: '/history', name: 'history', component: () => import('./views/HistoryView.vue'), meta: { tab: 'history' } },
-    {
-      path: '/stats',
-      name: 'stats',
-      component: () => import('./views/PlaceholderView.vue'),
-      meta: { tab: 'stats', title: '統計', milestone: 'M4', description: '卡路里同收支圖表' },
-    },
+    { path: '/stats', name: 'stats', component: () => import('./views/StatsView.vue'), meta: { tab: 'stats' } },
     {
       path: '/settings',
       name: 'settings',
