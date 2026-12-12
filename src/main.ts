@@ -2,6 +2,7 @@ import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App.vue'
+import { runFx } from './db/fx'
 import { runRecurring } from './db/recurring'
 import { ensureSeed } from './db/seed'
 import { router } from './router'
@@ -23,6 +24,10 @@ async function start() {
   void navigator.storage?.persist?.().catch(() => false)
 
   createApp(App).use(createPinia()).use(router).mount('#app')
+
+  // 匯率：今日未攞過就攞一次，順手修正暫用匯率（背景做，唔阻住開 App）
+  void runFx()
+  window.addEventListener('online', () => void runFx())
 
   // 離線快取；有新版本時自動更新
   registerSW({ immediate: true })

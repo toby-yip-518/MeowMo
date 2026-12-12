@@ -44,6 +44,9 @@ export async function loadDemoData(): Promise<void> {
   await saveTransaction({ type: 'expense', date: today, amount: 1680, categoryId: 'cat-exp-transport', paymentMethodId: 'pm-octopus', note: '巴士' })
   await saveTransaction({ type: 'income', date: monthRange(today).start, amount: 2800000, categoryId: 'cat-inc-salary', paymentMethodId: 'pm-bank-transfer' })
 
+  // 外幣：日圓（假設匯率，避免示範資料要上網）
+  await saveTransaction({ type: 'expense', date: today, amount: 250000, currency: 'JPY', fxRate: 0.0521, fxStatus: 'final', categoryId: 'cat-exp-travel', note: '機場快線' })
+
   // 定期項目：兩個月前開始嘅手機月費（每月 5 號），補返之前嘅數
   const start = shiftMonth(today, -2).slice(0, 8) + '05'
   await saveRule(

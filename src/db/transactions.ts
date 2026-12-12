@@ -1,12 +1,18 @@
 import { newId } from '@/domain/ids'
-import type { Transaction, TxType } from '@/domain/types'
+import { BASE_CURRENCY, toHKD } from '@/domain/currency'
+import type { FxStatus, Transaction, TxType } from '@/domain/types'
 import { alive, db, now } from './db'
 
 export interface TxInput {
   type: TxType
   date: string
-  /** 港幣（分）；外幣喺 M6 先做 */
+  /** 原幣金額（以 1/100 做單位） */
   amount: number
+  /** 預設港幣 */
+  currency?: string
+  /** 1 原幣 = fxRate 港幣（港幣係 1） */
+  fxRate?: number
+  fxStatus?: FxStatus
   categoryId: string
   paymentMethodId?: string
   note?: string
@@ -22,6 +28,9 @@ export async function saveTransaction(input: TxInput, id?: string): Promise<stri
     if (id && !alive(existing)) throw new Error('搵唔到呢筆記錄，可能已經刪咗')
 
     const txId = existing?.id ?? newId()
+    const currency = input.currency ?? BASE_CURRENCY
+    const fxRate = currency === BASE_CURRENCY ? 1 : (input.fxRate ?? 0)
+    if (!(fxRate > 0)) throw new Error('請填匯率')
     const newMealId = input.type === 'expense' ? input.linkedMealId : undefined
     const oldMealId = existing?.linkedMealId
 
@@ -49,10 +58,10 @@ export async function saveTransaction(input: TxInput, id?: string): Promise<stri
       type: input.type,
       date: input.date,
       amount: input.amount,
-      currency: 'HKD',
-      fxRate: 1,
-      fxStatus: 'none',
-      amountHKD: input.amount,
+      currency,
+      fxRate,
+      fxStatus: currency === BASE_CURRENCY ? 'none' : (input.fxStatus ?? 'final'),
+      amountHKD: toHKD(input.amount, fxRate),
       categoryId: input.categoryId,
       paymentMethodId: input.paymentMethodId,
       note: input.note,

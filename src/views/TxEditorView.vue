@@ -7,11 +7,13 @@ import { useGoBack } from '@/composables/useGoBack'
 import { useLiveQuery } from '@/composables/useLiveQuery'
 import { alive, db } from '@/db/db'
 import { mealsOn, type MealWithExpense } from '@/db/queries'
+import { lookupRate } from '@/db/fx'
 import { deleteTransaction, saveTransaction } from '@/db/transactions'
+import { BASE_CURRENCY, CURRENCIES, formatRate, parseRate, toHKD } from '@/domain/currency'
 import { isISODate, todayISO } from '@/domain/dates'
 import { mealTitle, mealTypeLabel } from '@/domain/meal'
-import { centsToInput, parseAmount } from '@/domain/money'
-import type { Meal, RecurringRule, TxType } from '@/domain/types'
+import { centsToInput, formatMoney, parseAmount } from '@/domain/money'
+import type { FxStatus, Meal, RecurringRule, TxType } from '@/domain/types'
 import { useCatalog } from '@/stores/catalog'
 
 const props = defineProps<{ id?: string }>()
@@ -29,6 +31,9 @@ const form = reactive({
   paymentMethodId: undefined as string | undefined,
   note: '',
   linkedMealId: undefined as string | undefined,
+  currency: BASE_CURRENCY,
+  rate: '',
+  rateStatus: 'none' as FxStatus,
 })
 
 const isEdit = computed(() => Boolean(props.id))
@@ -63,7 +68,10 @@ onMounted(async () => {
   }
   Object.assign(form, {
     type: tx.type,
-    amount: centsToInput(tx.amountHKD),
+    amount: centsToInput(tx.amount),
+    currency: tx.currency,
+    rate: tx.currency === BASE_CURRENCY ? '' : formatRate(tx.fxRate),
+    rateStatus: tx.fxStatus,
     categoryId: tx.categoryId,
     date: tx.date,
     paymentMethodId: tx.paymentMethodId,
@@ -72,6 +80,63 @@ onMounted(async () => {
   })
   recurringRuleId.value = tx.recurringRuleId
   loaded.value = true
+  rateReady = true
+})
+
+// ---------- 外幣 ----------
+
+const isForeign = computed(() => form.currency !== BASE_CURRENCY)
+const rateNote = ref('')
+const rateLoading = ref(false)
+// 編輯舊記錄時，載入完先開始自動搵匯率（唔好蓋走原本嘅匯率）
+let rateReady = !props.id
+let lookupSeq = 0
+
+async function refreshRate() {
+  rateNote.value = ''
+  if (!isForeign.value) {
+    form.rate = ''
+    form.rateStatus = 'none'
+    return
+  }
+  const seq = ++lookupSeq
+  rateLoading.value = true
+  const found = await lookupRate(form.currency, form.date)
+  rateLoading.value = false
+  if (seq !== lookupSeq) return
+  if (!found) {
+    form.rate = ''
+    form.rateStatus = 'final'
+    rateNote.value = '未有呢個幣種嘅匯率（可能冇網絡），請自己輸入。'
+    return
+  }
+  form.rate = formatRate(found.rate)
+  form.rateStatus = found.status
+}
+
+watch(
+  () => [form.currency, form.date],
+  () => {
+    if (rateReady) void refreshRate()
+  },
+)
+
+function onRateInput() {
+  // 自己輸入嘅匯率當確定，唔會俾自動更新蓋走
+  form.rateStatus = 'final'
+  rateNote.value = ''
+}
+
+const rateStatusText = computed(() => {
+  if (rateLoading.value) return '攞緊匯率…'
+  if (form.rateStatus === 'provisional') return '暫用匯率：有網絡之後會自動改成當日匯率'
+  return ''
+})
+
+const hkdPreview = computed(() => {
+  const cents = parseAmount(form.amount)
+  const rate = parseRate(form.rate)
+  return cents && rate ? formatMoney(toHKD(cents, rate)) : ''
 })
 
 // 呢個類型嘅類別；如果舊記錄用緊已刪除嘅類別，都照顯示
@@ -131,6 +196,11 @@ async function save() {
     error.value = '請揀日期'
     return
   }
+  const rate = isForeign.value ? parseRate(form.rate) : 1
+  if (rate === null) {
+    error.value = '請填匯率，例如 0.052'
+    return
+  }
   saving.value = true
   try {
     await saveTransaction(
@@ -138,6 +208,9 @@ async function save() {
         type: form.type,
         date: form.date,
         amount: cents,
+        currency: form.currency,
+        fxRate: rate,
+        fxStatus: form.rateStatus,
         categoryId: form.categoryId,
         paymentMethodId: form.paymentMethodId,
         note: form.note.trim() || undefined,
@@ -201,9 +274,15 @@ async function remove() {
       </div>
 
       <div class="field">
-        <label class="label" for="tx-amount">金額（港幣）</label>
+        <div class="amount-head">
+          <label class="label" for="tx-amount">金額</label>
+          <label class="sr-only" for="tx-currency">幣種</label>
+          <select id="tx-currency" v-model="form.currency" class="currency">
+            <option v-for="c in CURRENCIES" :key="c.code" :value="c.code">{{ c.code }} {{ c.name }}</option>
+          </select>
+        </div>
         <div class="amount-input">
-          <span class="px-24 muted" aria-hidden="true">$</span>
+          <span class="px-12 muted code" aria-hidden="true">{{ isForeign ? form.currency : '$' }}</span>
           <input
             id="tx-amount"
             ref="amountInput"
@@ -214,6 +293,24 @@ async function remove() {
             autocomplete="off"
           />
         </div>
+      </div>
+
+      <div v-if="isForeign" class="card card-pad fx">
+        <div class="fx-row">
+          <label class="label" for="tx-rate">1 {{ form.currency }} =</label>
+          <input
+            id="tx-rate"
+            v-model="form.rate"
+            class="input rate"
+            inputmode="decimal"
+            autocomplete="off"
+            @input="onRateInput"
+          />
+          <span class="label">HKD</span>
+        </div>
+        <p v-if="hkdPreview" class="small">約 <span class="px-12">{{ hkdPreview }}</span>（統計用港幣計）</p>
+        <p v-if="rateStatusText" class="small warn" role="status">{{ rateStatusText }}</p>
+        <p v-if="rateNote" class="small warn" role="status">{{ rateNote }}</p>
       </div>
 
       <fieldset class="fs">
@@ -279,6 +376,46 @@ async function remove() {
 .hint {
   display: inline-block;
   margin-top: 10px;
+}
+
+.amount-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.currency {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.code {
+  min-width: 28px;
+}
+
+.fx {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fx-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rate {
+  max-width: 160px;
+}
+
+.warn {
+  color: var(--accent);
 }
 
 .recurring-note {

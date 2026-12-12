@@ -1,5 +1,30 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useLiveQuery } from '@/composables/useLiveQuery'
+import { isFxAuto, lastRatesDate, runFx, setFxAuto } from '@/db/fx'
+import { formatDateLabel } from '@/domain/dates'
+
 const version = __APP_VERSION__
+
+const fxAuto = ref(true)
+const fxBusy = ref(false)
+const lastFx = useLiveQuery(() => lastRatesDate(), undefined as string | undefined)
+
+onMounted(async () => {
+  fxAuto.value = await isFxAuto()
+})
+
+async function toggleFx(on: boolean) {
+  fxAuto.value = on
+  await setFxAuto(on)
+  if (on) void runFx()
+}
+
+async function updateFx() {
+  fxBusy.value = true
+  await runFx()
+  fxBusy.value = false
+}
 </script>
 
 <template>
@@ -52,12 +77,18 @@ const version = __APP_VERSION__
           </RouterLink>
         </li>
         <li>
-          <div class="list-row disabled">
-            <span class="list-main">
-              <span class="list-title">外幣同匯率</span>
-              <span class="list-sub">記外幣，自動換算港幣</span>
-            </span>
-            <span class="tag">M6</span>
+          <div class="list-item fx-item">
+            <label class="check">
+              <input type="checkbox" :checked="fxAuto" @change="toggleFx(($event.target as HTMLInputElement).checked)" />
+              自動更新匯率
+            </label>
+            <p class="small muted">
+              記外幣時用。開 App 嗰陣每日最多攞一次匯率（只會送出日期同幣種）；熄咗就完全唔會上網，要自己輸入匯率。
+            </p>
+            <p class="small muted">最新匯率日期：{{ lastFx ? formatDateLabel(lastFx) : '未攞過' }}</p>
+            <button v-if="fxAuto" type="button" class="btn btn-small" :disabled="fxBusy" @click="updateFx">
+              {{ fxBusy ? '更新緊…' : '而家更新' }}
+            </button>
           </div>
         </li>
         <li>
@@ -70,7 +101,7 @@ const version = __APP_VERSION__
           </div>
         </li>
       </ul>
-      <p class="small muted">標住 M6 至 M7 嘅功能會喺之後嘅階段加入。</p>
+      <p class="small muted">標住 M7 嘅功能會喺之後嘅階段加入。</p>
     </section>
 
     <section class="section" aria-labelledby="h-about">
@@ -90,6 +121,14 @@ const version = __APP_VERSION__
 <style scoped>
 .disabled {
   opacity: 0.6;
+}
+
+.fx-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px 14px;
 }
 
 .about {

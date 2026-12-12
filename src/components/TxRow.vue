@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { BASE_CURRENCY, formatForeign } from '@/domain/currency'
 import { formatMoney } from '@/domain/money'
 import type { Transaction } from '@/domain/types'
 import { useCatalog } from '@/stores/catalog'
@@ -12,6 +13,8 @@ const name = computed(() => catalog.categoryName(props.tx.categoryId))
 const sub = computed(() =>
   [
     props.tx.paymentMethodId ? catalog.paymentMethodById.get(props.tx.paymentMethodId)?.name : undefined,
+    props.tx.currency !== BASE_CURRENCY ? formatForeign(props.tx.amount, props.tx.currency) : undefined,
+    props.tx.fxStatus === 'provisional' ? '暫用匯率' : undefined,
     props.tx.recurringRuleId ? '定期' : undefined,
     props.tx.linkedMealId ? '連住一餐' : undefined,
     props.tx.note,
