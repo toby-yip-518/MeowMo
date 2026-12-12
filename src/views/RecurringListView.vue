@@ -43,7 +43,7 @@ function amount(rule: RecurringRule): string {
       <ul v-if="rules.length" class="list">
         <li v-for="r in rules" :key="r.id">
           <RouterLink :to="`/recurring/${r.id}`" class="list-row" :class="{ dim: r.paused }">
-            <CategoryBadge :name="catalog.categoryName(r.categoryId)" />
+            <CategoryBadge :name="catalog.categoryName(r.categoryId)" :icon="catalog.categoryById.get(r.categoryId)?.icon" />
             <span class="list-main">
               <span class="list-title">{{ r.name }}</span>
               <span class="list-sub">{{ describeSchedule(r) }}・{{ status(r) }}</span>

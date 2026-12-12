@@ -43,6 +43,10 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    // ExcelJS 大約 0.9MB，只喺匯出 Excel 時先載入
+    chunkSizeWarningLimit: 1000,
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

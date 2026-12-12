@@ -31,6 +31,7 @@ export const router = createRouter({
       component: () => import('./views/PaymentMethodsView.vue'),
     },
     { path: '/settings/sync', name: 'sync', component: () => import('./views/SyncView.vue') },
+    { path: '/settings/export', name: 'export', component: () => import('./views/ExportView.vue') },
     {
       path: '/settings/recurring',
       name: 'recurring',

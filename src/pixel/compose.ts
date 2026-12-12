@@ -27,6 +27,25 @@ export function isIcon(name: SpriteName): boolean {
   return name.startsWith('icon-')
 }
 
+/** 將一組行（只有 . 同 x）變成單色 SVG path */
+export function composeRows(rows: readonly string[], ink = 'currentColor'): ComposedSprite {
+  let d = ''
+  rows.forEach((row, y) => {
+    let x = 0
+    while (x < row.length) {
+      if (row[x] !== 'x') {
+        x += 1
+        continue
+      }
+      let end = x
+      while (end < row.length && row[end] === 'x') end += 1
+      d += `M${x} ${y}h${end - x}v1h${x - end}z`
+      x = end
+    }
+  })
+  return { width: rows[0]?.length ?? 0, height: rows.length, layers: d ? [{ key: 'x', d, fill: ink }] : [] }
+}
+
 /** 將像素圖變成幾條 SVG path（每隻顏色一條） */
 export function composeSprite(name: SpriteName, opts: ComposeOptions = {}): ComposedSprite {
   const rows = SPRITES[name]

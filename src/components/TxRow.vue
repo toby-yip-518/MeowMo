@@ -10,6 +10,7 @@ const props = defineProps<{ tx: Transaction }>()
 const catalog = useCatalog()
 
 const name = computed(() => catalog.categoryName(props.tx.categoryId))
+const icon = computed(() => catalog.categoryById.get(props.tx.categoryId)?.icon)
 const sub = computed(() =>
   [
     props.tx.paymentMethodId ? catalog.paymentMethodById.get(props.tx.paymentMethodId)?.name : undefined,
@@ -29,7 +30,7 @@ const amount = computed(() =>
 
 <template>
   <RouterLink :to="`/tx/${tx.id}`" class="list-row">
-    <CategoryBadge :name="name" />
+    <CategoryBadge :name="name" :icon="icon" />
     <span class="list-main">
       <span class="list-title">{{ name }}</span>
       <span v-if="sub" class="list-sub">{{ sub }}</span>

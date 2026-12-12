@@ -43,6 +43,34 @@ src/
 - 定期項目自動加入嘅收支：ID 係 `rec:{規則ID}:{期數}`，`updatedAt` 係 0（用戶一改就會變），刪咗嘅期數唔會再生返。
 - 改資料庫結構：喺 `src/db/db.ts` 加新 `version()`，唔好改舊嘅。
 
+## 部署（GitHub Pages）
+
+推上 GitHub 嘅 `main` 之後，`.github/workflows/deploy.yml` 會自動測試、建置同部署。第一次要做：
+
+1. 喺 GitHub 開一個新 repo（例如 `meowmo`，public）。
+2. 喺呢個資料夾：
+   ```bash
+   git remote add origin https://github.com/<你嘅帳戶>/meowmo.git
+   git push -u origin main
+   ```
+3. 去 repo 嘅 **Settings → Pages**，Source 揀 **GitHub Actions**。
+4. 等 Actions 跑完，網址係 `https://<你嘅帳戶>.github.io/meowmo/`。
+5. 手機用 Chrome 開個網址，撳選單入面嘅「安裝應用程式」或者「加到主畫面」。
+
+之後每次推上 `main` 都會自動更新；App 開住嗰陣會喺背景更新，下次開就係新版。
+
+## 功能一覽
+
+| 階段 | 內容 |
+|---|---|
+| M1 | 首頁、記餐（可以順手記支出）、記收支、類別同付款方式 |
+| M2 | 記錄頁：月曆、清單同搜尋 |
+| M3 | 定期項目：月費、薪水自動入數 |
+| M4 | 統計：卡路里、收支、類別圓餅圖、同上月／上年比較 |
+| M5 | 加密同步檔：喺手機同電腦之間合併記錄 |
+| M6 | 外幣同匯率 |
+| M7 | 匯出 Excel、類別像素 icon、GitHub Pages 部署 |
+
 ## 授權
 
 像素字型 Fusion Pixel Font © 2022 TakWolf，以 SIL Open Font License 1.1 授權，見 `public/licenses/fusion-pixel-font-OFL.txt`。

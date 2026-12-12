@@ -18,7 +18,7 @@ async function activeCategories(type: TxType): Promise<Category[]> {
   return rows.filter((c) => alive(c)).sort((a, b) => a.order - b.order)
 }
 
-export async function addCategory(type: TxType, name: string, foodRelated: boolean): Promise<string> {
+export async function addCategory(type: TxType, name: string, foodRelated: boolean, icon = ''): Promise<string> {
   const clean = cleanName(name)
   return db.transaction('rw', db.categories, async () => {
     const list = await activeCategories(type)
@@ -28,7 +28,7 @@ export async function addCategory(type: TxType, name: string, foodRelated: boole
       id: newId(),
       type,
       name: clean,
-      icon: '',
+      icon,
       order: list.reduce((max, c) => Math.max(max, c.order), -1) + 1,
       foodRelated: type === 'expense' && foodRelated,
       builtIn: false,
@@ -40,7 +40,10 @@ export async function addCategory(type: TxType, name: string, foodRelated: boole
   })
 }
 
-export async function updateCategory(id: string, changes: { name?: string; foodRelated?: boolean }): Promise<void> {
+export async function updateCategory(
+  id: string,
+  changes: { name?: string; foodRelated?: boolean; icon?: string },
+): Promise<void> {
   await db.transaction('rw', db.categories, async () => {
     const cat = await db.categories.get(id)
     if (!alive(cat)) throw new Error('搵唔到呢個類別')
@@ -53,6 +56,7 @@ export async function updateCategory(id: string, changes: { name?: string; foodR
       ...cat,
       name,
       foodRelated: cat.type === 'expense' && (changes.foodRelated ?? cat.foodRelated),
+      icon: changes.icon ?? cat.icon,
       updatedAt: now(),
     })
   })

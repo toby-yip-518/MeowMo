@@ -92,16 +92,15 @@ async function updateFx() {
           </div>
         </li>
         <li>
-          <div class="list-row disabled">
+          <RouterLink to="/settings/export" class="list-row">
             <span class="list-main">
               <span class="list-title">匯出 Excel</span>
               <span class="list-sub">餐飲、收支、定期項目</span>
             </span>
-            <span class="tag">M7</span>
-          </div>
+            <span class="px-12 muted" aria-hidden="true">›</span>
+          </RouterLink>
         </li>
       </ul>
-      <p class="small muted">標住 M7 嘅功能會喺之後嘅階段加入。</p>
     </section>
 
     <section class="section" aria-labelledby="h-about">

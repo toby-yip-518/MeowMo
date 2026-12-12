@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CategoryBadge from '@/components/CategoryBadge.vue'
+import IconPicker from '@/components/IconPicker.vue'
 import { askConfirm } from '@/composables/useConfirm'
 import { useGoBack } from '@/composables/useGoBack'
 import { MAX_NAME_LENGTH, addCategory, deleteCategory, moveCategory, updateCategory } from '@/db/catalog'
@@ -16,6 +17,8 @@ const list = computed(() => catalog.byType(type.value))
 const editingId = ref<string | null>(null)
 const editName = ref('')
 const editFood = ref(false)
+const editIcon = ref('')
+const newIcon = ref('')
 const newName = ref('')
 const newFood = ref(false)
 const error = ref('')
@@ -32,13 +35,14 @@ function startEdit(c: Category) {
   editingId.value = c.id
   editName.value = c.name
   editFood.value = c.foodRelated
+  editIcon.value = c.icon
   error.value = ''
 }
 
 async function saveEdit() {
   if (!editingId.value) return
   try {
-    await updateCategory(editingId.value, { name: editName.value, foodRelated: editFood.value })
+    await updateCategory(editingId.value, { name: editName.value, foodRelated: editFood.value, icon: editIcon.value })
     editingId.value = null
     error.value = ''
   } catch (e) {
@@ -63,9 +67,10 @@ async function remove(c: Category) {
 async function add() {
   error.value = ''
   try {
-    await addCategory(type.value, newName.value, newFood.value)
+    await addCategory(type.value, newName.value, newFood.value, newIcon.value)
     newName.value = ''
     newFood.value = false
+    newIcon.value = ''
   } catch (e) {
     error.value = message(e)
   }
@@ -92,7 +97,7 @@ async function add() {
         <li v-for="(c, i) in list" :key="c.id">
           <div class="list-item">
             <div class="row">
-              <CategoryBadge :name="c.name" />
+              <CategoryBadge :name="c.name" :icon="c.icon" />
               <span class="list-main">
                 <span class="list-title">{{ c.name }}</span>
                 <span v-if="c.foodRelated" class="list-sub">食物相關，可以連結一餐</span>
@@ -108,6 +113,7 @@ async function add() {
                 <input v-model="editFood" type="checkbox" />
                 食物相關（記餐時可以揀，亦可以連結一餐）
               </label>
+              <IconPicker v-model="editIcon" :name="editName" />
               <div class="edit-actions">
                 <button type="submit" class="btn btn-primary btn-small">儲存</button>
                 <button type="button" class="btn btn-ghost btn-small" @click="editingId = null">取消</button>
@@ -128,6 +134,7 @@ async function add() {
           <input v-model="newFood" type="checkbox" />
           食物相關
         </label>
+        <IconPicker v-model="newIcon" :name="newName" />
       </form>
     </main>
   </div>

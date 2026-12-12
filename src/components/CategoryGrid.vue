@@ -18,7 +18,7 @@ const model = defineModel<string>()
       :aria-checked="model === c.id"
       @click="model = c.id"
     >
-      <CategoryBadge :name="c.name" :size="48" :active="model === c.id" />
+      <CategoryBadge :name="c.name" :icon="c.icon" :size="48" :active="model === c.id" />
       <span class="name">{{ c.name }}</span>
     </button>
   </div>
