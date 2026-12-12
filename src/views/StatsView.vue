@@ -122,14 +122,15 @@ const compareLabel = computed(() => {
 })
 
 function change(kind: 'expense' | 'income') {
+  const label = kind === 'expense' ? '支出' : '收入'
   const cur = currentForCompare.value[kind]
   const prev = previousForCompare.value[kind]
+  if (cur === 0 && prev === 0) return `${label}：兩段時間都冇記錄`
   const ratio = changeRatio(cur, prev)
+  if (ratio === null) return `${label}${compareLabel.value}：上一段冇記錄`
   const diff = cur - prev
-  if (ratio === null) return prev === 0 && cur === 0 ? '兩段都冇' : `${compareLabel.value}：上一段冇記錄`
-  const arrow = diff > 0 ? '多咗' : diff < 0 ? '少咗' : '一樣'
-  if (diff === 0) return `${compareLabel.value}：一樣`
-  return `${compareLabel.value}${arrow} ${formatMoney(Math.abs(diff))}（${Math.abs(ratio * 100).toFixed(1)}%）`
+  if (diff === 0) return `${label}${compareLabel.value}：一樣`
+  return `${label}${compareLabel.value}${diff > 0 ? '多咗' : '少咗'} ${formatMoney(Math.abs(diff))}（${Math.abs(ratio * 100).toFixed(1)}%）`
 }
 
 const slices = computed(() =>
@@ -233,7 +234,7 @@ const monthHighlight = computed(() =>
           <span class="small muted">收入 <span class="px-12 income">{{ formatMoney(totals.income) }}</span></span>
           <span class="small muted">結餘 <span class="px-12">{{ formatMoney(totals.balance) }}</span></span>
         </div>
-        <p class="small muted">收入{{ change('income').replace(compareLabel, compareLabel) }}</p>
+        <p class="small muted">{{ change('income') }}</p>
       </section>
 
       <section v-if="moneyView === 'year'" class="card card-pad" aria-labelledby="h-month-bars">

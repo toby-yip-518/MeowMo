@@ -43,13 +43,13 @@ const version = __APP_VERSION__
       <h2 id="h-data" class="px-12 muted">資料</h2>
       <ul class="list">
         <li>
-          <div class="list-row disabled">
+          <RouterLink to="/settings/sync" class="list-row">
             <span class="list-main">
               <span class="list-title">同步檔：匯出／匯入</span>
               <span class="list-sub">加密檔案，喺手機同電腦之間同步</span>
             </span>
-            <span class="tag">M5</span>
-          </div>
+            <span class="px-12 muted" aria-hidden="true">›</span>
+          </RouterLink>
         </li>
         <li>
           <div class="list-row disabled">
@@ -70,7 +70,7 @@ const version = __APP_VERSION__
           </div>
         </li>
       </ul>
-      <p class="small muted">標住 M5 至 M7 嘅功能會喺之後嘅階段加入。</p>
+      <p class="small muted">標住 M6 至 M7 嘅功能會喺之後嘅階段加入。</p>
     </section>
 
     <section class="section" aria-labelledby="h-about">
