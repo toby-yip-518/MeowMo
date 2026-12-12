@@ -47,14 +47,14 @@ src/
 
 推上 GitHub 嘅 `main` 之後，`.github/workflows/deploy.yml` 會自動測試、建置同部署。第一次要做：
 
-1. 喺 GitHub 開一個新 repo（例如 `meowmo`，public）。
+1. 喺 GitHub 開一個新 repo（呢個專案用 `toby-yip-518/MeowMo`，public）。
 2. 喺呢個資料夾：
    ```bash
-   git remote add origin https://github.com/<你嘅帳戶>/meowmo.git
+   git remote add origin https://github.com/toby-yip-518/MeowMo.git
    git push -u origin main
    ```
 3. 去 repo 嘅 **Settings → Pages**，Source 揀 **GitHub Actions**。
-4. 等 Actions 跑完，網址係 `https://<你嘅帳戶>.github.io/meowmo/`。
+4. 等 Actions 跑完，網址係 `https://toby-yip-518.github.io/MeowMo/`。
 5. 手機用 Chrome 開個網址，撳選單入面嘅「安裝應用程式」或者「加到主畫面」。
 
 之後每次推上 `main` 都會自動更新；App 開住嗰陣會喺背景更新，下次開就係新版。
